@@ -727,9 +727,9 @@
   integrity sha512-3ZG15/5WIdlTQsIEvc9sPTTSL5XFrlLklIKmfF4fwsDnoAhu6NcBDXsk3mbGxNyo6aVLEGex+fHCv2MahY7a9g==
 
 "@next/third-parties@^16.1.1":
-  version "16.4.6"
-  resolved "https://registry.yarnpkg.com/@next/third-parties/-/third-parties-16.4.6.tgz#1ac9d29a137531e9401c1d6dd913eeeec431f28c"
-  integrity sha512-Pp2FLFGkiy6FwLcuVTK1U/TNoZuC/+MK31wcp+MAM4dwjoGKufF3RxvgtnTlkBI14Oq1HSyeBqEw0KVoSsZlmg==
+  version "16.5.0"
+  resolved "https://registry.yarnpkg.com/@next/third-parties/-/third-parties-16.5.0.tgz#b0e37932b7bb0beb529ebe39bf0fc9bad33bb69b"
+  integrity sha512-fsERr1LOcKoXM8DlwzHKPq0r7Vm6xFNetRnp+bF0Yqw2rdgk/zBWdS7K22mZt/QIm8JHKcM8VRUWntQQfEkeEw==
   dependencies:
     third-party-capital "1.0.20"
 
