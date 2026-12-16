@@ -4515,9 +4515,9 @@ react-dom@^19.2.3:
     scheduler "^0.28.0"
 
 react-dropzone@^20.0.0:
-  version "20.2.2"
-  resolved "https://registry.yarnpkg.com/react-dropzone/-/react-dropzone-20.2.2.tgz#5f7b3f2ec442088fd5a7a737e3ff5870d69eadc8"
-  integrity sha512-Mr5Chk/vtCe0e3LeNMrpq2GDHrl/aNCQrmAfw1kzpJaBt6nMYvyzpFjIt2lUGGOjKpzt9Az9C9YaPyOMBdQFAw==
+  version "20.2.3"
+  resolved "https://registry.yarnpkg.com/react-dropzone/-/react-dropzone-20.2.3.tgz#c53754a2342d19feebadf27067efe629c0cf3102"
+  integrity sha512-FjjKccxEb43zRIgfjeYS7EAhz2FzRXZmql4ypBTSqb3uxW30QaCYCCtjAyYNbRBxCHBtf7lGeoBaunKC7pV+0g==
   dependencies:
     attr-accept "^4.0.1"
     file-selector "^5.0.3"
