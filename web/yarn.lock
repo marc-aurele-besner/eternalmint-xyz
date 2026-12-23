@@ -832,12 +832,19 @@
   dependencies:
     "@noble/hashes" "1.8.0"
 
-"@noble/curves@^1.3.0", "@noble/curves@~1.9.0", "@noble/curves@~1.9.2":
+"@noble/curves@^1.3.0", "@noble/curves@~1.9.2":
   version "1.9.7"
   resolved "https://registry.yarnpkg.com/@noble/curves/-/curves-1.9.7.tgz#79d04b4758a43e4bca2cbdc62e7771352fa6b951"
   integrity sha512-gbKGcRUYIjA3/zCCNaWDciTMFI0dCkvou3TL8Zmy5Nc7sJ47a0jtOeZoTaMxkuqRo9cRhjOdZJXegxYE5FN/xw==
   dependencies:
     "@noble/hashes" "1.8.0"
+
+"@noble/curves@~1.9.0":
+  version "1.9.8"
+  resolved "https://registry.yarnpkg.com/@noble/curves/-/curves-1.9.8.tgz#16876a598833588b9048f2318e664c6e4ac3ef43"
+  integrity sha512-TguATpochbk7GqXasVogpMFl19U9bflgy5P8XWCo1LXwAieDrKaA4vh5/vkolYqfrdSkqcCfWFxyD4MVGDE+Sg==
+  dependencies:
+    "@noble/hashes" "1.8.2"
 
 "@noble/hashes@1.3.2":
   version "1.3.2"
@@ -849,7 +856,7 @@
   resolved "https://registry.yarnpkg.com/@noble/hashes/-/hashes-1.8.0.tgz#cee43d801fcef9644b11b8194857695acd5f815a"
   integrity sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==
 
-"@noble/hashes@^1.8.0", "@noble/hashes@~1.8.0":
+"@noble/hashes@1.8.2", "@noble/hashes@^1.8.0", "@noble/hashes@~1.8.0":
   version "1.8.2"
   resolved "https://registry.yarnpkg.com/@noble/hashes/-/hashes-1.8.2.tgz#70f1db669b395da9ecec989d080dcca2dedd3f7c"
   integrity sha512-VikVyIydzTgljeRv24Tm3dC6OlUzV9maz6WNtXgNsXXqSWsLggZ5SiVRjnIOuPIscCxpV/8PszvRW2mpsVgKBA==
@@ -4259,10 +4266,10 @@ own-keys@^1.0.1:
     object-keys "^1.1.1"
     safe-push-apply "^1.0.0"
 
-ox@0.16.7:
-  version "0.16.7"
-  resolved "https://registry.yarnpkg.com/ox/-/ox-0.16.7.tgz#f6a5682df84ab68a46d8ebe8555f314a65822efe"
-  integrity sha512-jBxtEv+XdXahtWG9J2Rb+kgqFixNY/d2WahAfOhqrMLQ59x9AazQkq8bsV3JbvY0YCiQIzHWiKS6pYn3tPKqyw==
+ox@0.16.9:
+  version "0.16.9"
+  resolved "https://registry.yarnpkg.com/ox/-/ox-0.16.9.tgz#ce3b59e39f09e475597e7bc7719a86c10ba228d4"
+  integrity sha512-uJ2EawUnUfoa3D1asTyMX3Q2lxyY8yn43Vxq6Ch1c46OUrgpRdQt109so/uIDA6uXJbcUPnHjx2A7W22mMBT9g==
   dependencies:
     "@adraffy/ens-normalize" "^1.11.0"
     "@noble/ciphers" "^1.3.0"
@@ -5337,9 +5344,9 @@ util-deprecate@~1.0.1:
   integrity sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==
 
 viem@^2.21.30:
-  version "2.58.14"
-  resolved "https://registry.yarnpkg.com/viem/-/viem-2.58.14.tgz#7b91e9719dcc1eb96513d7516b6e1c44f287b232"
-  integrity sha512-yPGwlHuYBa1cSAURpQ8wIvShpCkp3fvpoOHqk+WmoeS0xopckS9Jzu2GnJGeirD9v/rFw8Aro+v73+msz4RlMA==
+  version "2.58.15"
+  resolved "https://registry.yarnpkg.com/viem/-/viem-2.58.15.tgz#d89d1f3e2ab7225c9551f9764ef540fde7f408d0"
+  integrity sha512-BJdchHq35RnEjJ6dkjzPQonh55do+Xa3GST77ZZKNhzuu6UEKAvir95ApNc94WQzJ8+Rv5KT6CeYWMcSkSXE4g==
   dependencies:
     "@noble/curves" "1.9.1"
     "@noble/hashes" "1.8.0"
@@ -5347,7 +5354,7 @@ viem@^2.21.30:
     "@scure/bip39" "1.6.0"
     abitype "1.2.3"
     isows "1.0.7"
-    ox "0.16.7"
+    ox "0.16.9"
     ws "8.23.1"
 
 wagmi@^3.0.0:
