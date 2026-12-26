@@ -1,87 +1,69 @@
 import Link from "next/link";
 import { FaGithub, FaHeart, FaLinkedin, FaTwitter } from "react-icons/fa";
+import { REPOSITORY_URL } from "@/config/app";
 import { Routes } from "../constants/routes";
 
-export const Footer: React.FC = () => {
-  return (
-    <footer className="w-full text-white">
-      <div className="flex flex-wrap justify-center items-center gap-x-8 gap-y-3 pt-4 pb-0">
-        <nav aria-label="Footer" className="flex gap-4 items-center text-sm">
-          <Link
-            href={Routes.HOME}
-            className="hover:underline text-white/80 hover:text-white"
-          >
-            Home
-          </Link>
-          <Link
-            href={Routes.CREATE}
-            className="hover:underline text-white/80 hover:text-white"
-          >
-            Create
-          </Link>
-          <Link
-            href={Routes.BROWSE}
-            className="hover:underline text-white/80 hover:text-white"
-          >
-            Browse
-          </Link>
-        </nav>
+const PAGES = [
+  { href: Routes.HOME, text: "Home" },
+  { href: Routes.BROWSE, text: "Gallery" },
+  { href: Routes.CREATE, text: "Add your work" },
+  { href: Routes.HOW_IT_WORKS, text: "How it works" },
+];
 
+const PROFILES = [
+  {
+    href: "https://github.com/marc-aurele-besner",
+    label: "Marc-Aurèle Besner on GitHub",
+    Icon: FaGithub,
+  },
+  {
+    href: "https://www.linkedin.com/in/marc-aurele-besner/",
+    label: "Marc-Aurèle Besner on LinkedIn",
+    Icon: FaLinkedin,
+  },
+  {
+    href: "https://x.com/marcaureleb",
+    label: "Marc-Aurèle Besner on X (Twitter)",
+    Icon: FaTwitter,
+  },
+];
+
+const link = "inline-flex min-h-11 items-center hover:underline";
+
+export const Footer: React.FC = () => (
+  <footer className="flex flex-wrap items-center justify-between gap-x-7 gap-y-2 px-[clamp(16px,5vw,80px)] py-7">
+    <nav aria-label="Footer" className="flex flex-wrap gap-x-5">
+      {PAGES.map(({ href, text }) => (
+        <Link key={href} href={href} className={link}>
+          {text}
+        </Link>
+      ))}
+      <a
+        href={REPOSITORY_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={link}
+      >
+        Source code
+      </a>
+    </nav>
+    <p className="flex items-center gap-2">
+      Made with <FaHeart role="img" aria-label="love" className="text-danger" />{" "}
+      by Marc-Aurèle
+    </p>
+    <div className="flex">
+      {PROFILES.map(({ href, label, Icon }) => (
         <a
-          href="https://github.com/marc-aurele-besner/eternalmint-xyz"
+          key={href}
+          href={href}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Eternal Mint GitHub repository"
-          className="flex items-center gap-2"
+          aria-label={label}
+          className="grid size-11 place-items-center"
         >
-          <FaGithub size={24} aria-hidden="true" />
-          <span>GitHub Repo</span>
+          <Icon size={22} aria-hidden="true" />
         </a>
-
-        <p className="flex items-center gap-2">
-          Made with <FaHeart className="text-red-500" aria-hidden="true" /> by
-          Marc-Aurèle
-        </p>
-
-        <div className="flex items-center gap-4">
-          <a
-            href="https://github.com/marc-aurele-besner"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Marc-Aurèle Besner on GitHub"
-          >
-            <FaGithub
-              className="text-white hover:text-gray-400"
-              size={24}
-              aria-hidden="true"
-            />
-          </a>
-          <a
-            href="https://www.linkedin.com/in/marc-aurele-besner/"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Marc-Aurèle Besner on LinkedIn"
-          >
-            <FaLinkedin
-              className="text-white hover:text-gray-400"
-              size={24}
-              aria-hidden="true"
-            />
-          </a>
-          <a
-            href="https://x.com/marcaureleb"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Marc-Aurèle Besner on X (Twitter)"
-          >
-            <FaTwitter
-              className="text-white hover:text-gray-400"
-              size={24}
-              aria-hidden="true"
-            />
-          </a>
-        </div>
-      </div>
-    </footer>
-  );
-};
+      ))}
+    </div>
+  </footer>
+);

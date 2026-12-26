@@ -3,6 +3,7 @@
 import {
   darkTheme,
   getDefaultConfig,
+  lightTheme,
   RainbowKitProvider,
 } from "@rainbow-me/rainbowkit";
 import "@rainbow-me/rainbowkit/styles.css";
@@ -18,6 +19,14 @@ const config = getDefaultConfig({
   ssr: true,
 });
 
+const themeOptions = {
+  accentColor: "#B40FBE",
+  accentColorForeground: "white",
+  borderRadius: "small",
+  fontStack: "system",
+  overlayBlur: "small",
+} as const;
+
 export const Web3Provider: FC<{ children: ReactNode }> = ({ children }) => {
   const [queryClient] = useState(() => new QueryClient());
 
@@ -25,13 +34,10 @@ export const Web3Provider: FC<{ children: ReactNode }> = ({ children }) => {
     <WagmiProvider config={config}>
       <QueryClientProvider client={queryClient}>
         <RainbowKitProvider
-          theme={darkTheme({
-            accentColor: "#D914E4",
-            accentColorForeground: "white",
-            borderRadius: "small",
-            fontStack: "system",
-            overlayBlur: "small",
-          })}
+          theme={{
+            lightMode: lightTheme(themeOptions),
+            darkMode: darkTheme(themeOptions),
+          }}
         >
           {children}
         </RainbowKitProvider>

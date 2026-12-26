@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CreateNFTForm } from "@/components/CreateNFTForm";
+import { MintStudio } from "@/components/MintStudio";
 import { PageShell } from "@/components/PageShell";
 import { SITE_URL } from "@/config/app";
 
@@ -27,8 +27,8 @@ export const metadata: Metadata = {
 
 export default function CreatePage() {
   return (
-    <PageShell>
-      <CreateNFTForm />
+    <PageShell wall>
+      <MintStudio />
     </PageShell>
   );
 }
