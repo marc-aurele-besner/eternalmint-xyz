@@ -1,15 +1,10 @@
 import { GoogleAnalytics } from "@next/third-parties/google";
 import type { Metadata, Viewport } from "next";
-import { Manrope } from "next/font/google";
+import { Manrope, Syne } from "next/font/google";
 import localFont from "next/font/local";
 import { Web3Provider } from "../providers/Web3Provider";
 import "./globals.css";
 
-const geistSans = localFont({
-  src: "../fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
-});
 const geistMono = localFont({
   src: "../fonts/GeistMonoVF.woff",
   variable: "--font-geist-mono",
@@ -18,8 +13,12 @@ const geistMono = localFont({
 
 const manrope = Manrope({
   subsets: ["latin"],
-  weight: ["800"],
   variable: "--font-manrope",
+});
+
+const syne = Syne({
+  subsets: ["latin"],
+  variable: "--font-syne",
 });
 
 const SITE_URL = "https://eternalmint.xyz";
@@ -99,8 +98,11 @@ export const metadata: Metadata = {
 
 // Next.js 14+ requires themeColor to live on a separate `viewport` export.
 export const viewport: Viewport = {
-  themeColor: "#0b0b0d",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f4f4f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#121114" },
+  ],
+  colorScheme: "light dark",
 };
 
 // Site-wide structured data. Surfaced to crawlers as a single JSON-LD block
@@ -152,7 +154,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${geistMono.variable} ${manrope.variable} ${syne.variable}`}
+    >
       {process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID && (
         <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID} />
       )}
@@ -162,9 +167,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
       </head>
-      <body
-        className={`bg-custom-bg bg-no-repeat bg-cover ${geistSans.variable} ${geistMono.variable} ${manrope.variable} antialiased`}
-      >
+      <body className="antialiased">
         <Web3Provider>{children}</Web3Provider>
         <div className="h-[10px] bg-gradient-to-r from-[#1E58FC] via-[#D914E4] to-[#F10419]"></div>
       </body>

@@ -36,6 +36,66 @@ export const SAFE_TRANSFER_FROM_ABI = [
   },
 ] as const;
 
+// Views used to list tokens straight from the contract and to show what a
+// wallet holds.
+export const TOKEN_READ_ABI = [
+  {
+    type: "function",
+    name: "getTokenCount",
+    inputs: [],
+    outputs: [{ name: "", type: "uint256" }],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "getTokenIdByIndex",
+    inputs: [{ name: "index", type: "uint256" }],
+    outputs: [{ name: "", type: "uint256" }],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "getToken",
+    inputs: [{ name: "tokenId", type: "uint256" }],
+    outputs: [
+      {
+        name: "",
+        type: "tuple",
+        components: [
+          { name: "supply", type: "uint256" },
+          { name: "creator", type: "address" },
+          { name: "cid", type: "string" },
+        ],
+      },
+    ],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "balanceOf",
+    inputs: [
+      { name: "account", type: "address" },
+      { name: "id", type: "uint256" },
+    ],
+    outputs: [{ name: "", type: "uint256" }],
+    stateMutability: "view",
+  },
+  {
+    type: "function",
+    name: "balanceOfBatch",
+    inputs: [
+      { name: "accounts", type: "address[]" },
+      { name: "ids", type: "uint256[]" },
+    ],
+    outputs: [{ name: "", type: "uint256[]" }],
+    stateMutability: "view",
+  },
+] as const;
+
 // Full ABI: every function the app calls. Useful when a consumer needs more
 // than one function in a single client (e.g. read helpers built on top of viem).
-export const CONTRACT_ABI = [...MINT_ABI, ...SAFE_TRANSFER_FROM_ABI] as const;
+export const CONTRACT_ABI = [
+  ...MINT_ABI,
+  ...SAFE_TRANSFER_FROM_ABI,
+  ...TOKEN_READ_ABI,
+] as const;

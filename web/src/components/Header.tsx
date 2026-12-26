@@ -4,89 +4,71 @@ import { useAccountModal, useConnectModal } from "@rainbow-me/rainbowkit";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback } from "react";
+import { useState } from "react";
 import { useAccount } from "wagmi";
 import { Routes } from "../constants/routes";
 import { truncateAddress } from "../utils/format";
+import { FloorPlan } from "./FloorPlan";
 
-export const Header: React.FC = () => {
+const LINKS = [
+  { href: Routes.BROWSE, text: "Gallery" },
+  { href: Routes.CREATE, text: "Add your work" },
+];
+
+export const Header: React.FC<{ className?: string }> = ({
+  className = "",
+}) => {
   const pathname = usePathname();
   const { openConnectModal } = useConnectModal();
   const { openAccountModal } = useAccountModal();
   const { address, isConnected } = useAccount();
+  const [planOpen, setPlanOpen] = useState(false);
 
-  const font = "font-manrope font-extrabold";
-  const hover =
-    "text-white hover:bg-gradient-to-r hover:from-blue-500 hover:via-purple-500 hover:to-red-500 hover:bg-clip-text hover:text-transparent";
-  const active =
-    "bg-gradient-to-r from-blue-500 via-purple-500 to-red-500 bg-clip-text text-transparent";
-
-  const activeOrHoverClass = useCallback(
-    (route: Routes) => `${font} ${pathname === route ? active : hover}`,
-    [pathname]
-  );
+  const links = isConnected
+    ? [...LINKS, { href: Routes.MY_NFTS, text: "Your collection" }]
+    : LINKS;
 
   return (
-    <header className="flex justify-between items-center mb-8">
+    <header
+      className={`flex h-[78px] items-center gap-x-1 px-[clamp(16px,3vw,44px)] md:gap-x-5 ${className}`}
+    >
       <Link
         href={Routes.HOME}
-        aria-label="Eternal Mint — go to home"
-        className="flex items-center"
+        aria-label="Eternal Mint, home"
+        className="mr-auto flex min-h-11 items-center gap-2.5 text-[21px] font-light tracking-tight"
       >
-        <Image
-          src="/images/EternalMint-LogoWithText.png"
-          alt="Eternal Mint — home"
-          width={255}
-          height={60}
-          sizes="255px"
-          priority
-        />
+        <Image src="/logo.svg" alt="" width={40} height={40} unoptimized />
+        <span className="whitespace-nowrap max-md:hidden">
+          <b className="font-extrabold">Eternal</b> Mint
+        </span>
       </Link>
-      <nav
-        aria-label="Primary"
-        className="flex gap-6 items-center"
-      >
-        <Link href={Routes.HOME} className={activeOrHoverClass(Routes.HOME)}>
-          Home
-        </Link>
-        <Link
-          href={Routes.CREATE}
-          className={activeOrHoverClass(Routes.CREATE)}
-        >
-          Create Eternal NFTs
-        </Link>
-        <Link
-          href={Routes.BROWSE}
-          className={activeOrHoverClass(Routes.BROWSE)}
-        >
-          Browse NFTs
-        </Link>
-        {isConnected && (
+      <nav aria-label="Primary" className="flex max-md:hidden">
+        {links.map(({ href, text }) => (
           <Link
-            href={Routes.MY_NFTS}
-            className={activeOrHoverClass(Routes.MY_NFTS)}
+            key={href}
+            href={href}
+            aria-current={pathname === href ? "page" : undefined}
+            className="px-3 py-2.5 font-bold decoration-[3px] underline-offset-8 hover:underline aria-[current=page]:underline"
           >
-            My NFTs
+            {text}
           </Link>
-        )}
-        {address ? (
-          <button
-            type="button"
-            onClick={openAccountModal}
-            className="px-3 py-2 font-manrope font-extrabold bg-gradient-to-r from-[#1E58FC] via-[#D914E4] to-[#F10419] text-white rounded-sm hover:bg-green-700 transition"
-          >
-            {truncateAddress(address)}
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={openConnectModal}
-            className="px-3 py-2 font-manrope font-extrabold bg-gradient-to-r from-[#1E58FC] via-[#D914E4] to-[#F10419] text-white rounded-sm hover:bg-green-700 transition"
-          >
-            Connect Wallet
-          </button>
-        )}
+        ))}
       </nav>
+      <button
+        type="button"
+        onClick={() => setPlanOpen(true)}
+        className="btn btn-quiet"
+      >
+        Floor plan
+      </button>
+      <button
+        type="button"
+        onClick={address ? openAccountModal : openConnectModal}
+        className="btn max-md:px-3 max-md:text-[15px]"
+      >
+        {address ? truncateAddress(address) : "Connect wallet"}
+      </button>
+      {planOpen && <FloorPlan onClose={() => setPlanOpen(false)} />}
     </header>
   );
 };
