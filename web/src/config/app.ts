@@ -29,9 +29,12 @@ const getEnvironment = (): Environment => {
 
 export const ENV = getEnvironment();
 
-// Canonical site URL. Keep this in sync with `metadataBase` in `app/layout.tsx`
-// and the `alternates.canonical` URLs used by individual route metadata.
+// Canonical site URL. Pages build their canonical address from it in
+// `i18n/metadata.ts`.
 export const SITE_URL = "https://eternalmint.xyz";
+
+export const REPOSITORY_URL =
+  "https://github.com/marc-aurele-besner/eternalmint-xyz";
 
 // Auto-detect host URL for both client and server contexts
 export const getHostUrl = (req?: Request): string => {
@@ -302,3 +305,10 @@ export const CURRENT_CONTRACT = contractDeployment;
 export const getGatewayUrl = (cid: string): string => {
   return `https://gateway.autonomys.xyz/file/${cid}`;
 };
+
+// Block explorer helpers
+export const getContractUrl = (): string =>
+  `${APP_CONFIG.evmNetwork.blockExplorer}/address/${APP_CONFIG.contract.address}`;
+
+export const getTransactionUrl = (hash: string): string =>
+  `${APP_CONFIG.evmNetwork.blockExplorer}/tx/${hash}`;
