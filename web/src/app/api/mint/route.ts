@@ -8,11 +8,90 @@ import {
 import { MINT_ABI } from "@/constants/contract";
 import { createAutoDriveApi } from "@autonomys/auto-drive";
 import { NetworkId } from '@autonomys/auto-utils';
-import { Contract, JsonRpcProvider, Wallet } from "ethers";
-import { NextRequest, NextResponse } from "next/server";
+import { MintResult, MintStage, MintUpdate } from "@/types";
+import { Contract, JsonRpcProvider, Wallet, id, isAddress } from "ethers";
+import { revalidatePath } from "next/cache";
+import { after, NextRequest, NextResponse } from "next/server";
 
 const urlFromCid = (cid: string) =>
   `${process.env.NEXT_PUBLIC_HOST}/api/cid/${process.env.NEXT_PUBLIC_NETWORK}/${cid}`;
+
+type MintInput = {
+  name: string;
+  supply: number;
+  description: string;
+  externalLink: string;
+  media: File;
+  buffer: Buffer;
+  creator: string;
+};
+
+const mintNft = async (
+  { name, supply, description, externalLink, media, buffer, creator }: MintInput,
+  onStage: (stage: MintStage) => void
+): Promise<MintResult> => {
+  const driveClient = createAutoDriveApi({
+    apiKey: process.env.AUTO_DRIVE_API_KEY!,
+    network: networkIdToString(process.env.NEXT_PUBLIC_NETWORK as NetworkId),
+  });
+
+  onStage("picture");
+  const imageCid = String(
+    await driveClient.uploadFile(
+      {
+        read: async function* () {
+          yield buffer;
+        },
+        name: media.name,
+        mimeType: media.type,
+        size: buffer.length,
+      },
+      {}
+    )
+  );
+
+  onStage("metadata");
+  const metadata = Buffer.from(
+    JSON.stringify({
+      description,
+      external_url: externalLink,
+      image: urlFromCid(imageCid),
+      name,
+      attributes: [],
+    })
+  );
+  const metadataCid = String(
+    await driveClient.uploadFile(
+      {
+        read: async function* () {
+          yield metadata;
+        },
+        name: "metadata.json",
+        mimeType: "application/json",
+        size: metadata.length,
+      },
+      {}
+    )
+  );
+
+  onStage("token");
+  const provider = new JsonRpcProvider(process.env.NEXT_PUBLIC_RPC_ENDPOINT);
+  const wallet = new Wallet(process.env.PRIVATE_KEY!, provider);
+  const contract = new Contract(
+    process.env.NEXT_PUBLIC_CONTRACT_ADDRESS!,
+    MINT_ABI,
+    wallet
+  );
+  const tx = await contract.mint(creator, metadataCid, supply);
+  await tx.wait();
+
+  return {
+    // The contract derives the token ID the same way, in `getTokenId`.
+    tokenId: BigInt(id(metadataCid)).toString(),
+    txHash: tx.hash,
+    cids: { image: imageCid, metadata: metadataCid },
+  };
+};
 
 export const maxDuration = 60;
 
@@ -51,6 +130,19 @@ export const POST = async (req: NextRequest) => {
     const media = formData.get("media") as File | null;
     const creator = formData.get("creator") as string;
 
+    if (!name?.trim())
+      return NextResponse.json({ message: "Name is required" }, { status: 400 });
+    if (!Number.isSafeInteger(supply) || supply < 1)
+      return NextResponse.json(
+        { message: "Supply must be a whole number, 1 or more" },
+        { status: 400 }
+      );
+    if (!isAddress(creator))
+      return NextResponse.json(
+        { message: "Creator must be a wallet address" },
+        { status: 400 }
+      );
+
     console.log("Received Data:", {
       name,
       supply,
@@ -58,8 +150,6 @@ export const POST = async (req: NextRequest) => {
       externalLink,
       media,
     });
-
-    let mediaUrl = "";
 
     if (!media)
       return NextResponse.json(
@@ -80,79 +170,52 @@ export const POST = async (req: NextRequest) => {
     const arrayBuffer = await media.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    const driveClient = createAutoDriveApi({
-      apiKey: process.env.AUTO_DRIVE_API_KEY, 
-      network: networkIdToString(process.env.NEXT_PUBLIC_NETWORK as NetworkId)
+    // From here on the answer streams, one JSON line per step, so the page can
+    // say what is happening during the half minute this takes.
+    let minted: MintResult | null = null;
+    const encoder = new TextEncoder();
+    const stream = new ReadableStream<Uint8Array>({
+      start: async (controller) => {
+        const send = (update: MintUpdate) => {
+          try {
+            controller.enqueue(encoder.encode(`${JSON.stringify(update)}\n`));
+          } catch {
+            // The visitor left. Finish the mint anyway: it cannot be undone
+            // halfway, and they will find it in their collection.
+          }
+        };
+
+        try {
+          minted = await mintNft(
+            { name, supply, description, externalLink, media, buffer, creator },
+            (stage) => send({ stage })
+          );
+          send({ result: minted });
+        } catch (error) {
+          console.error("Error while minting:", error);
+          send({ error: "The mint did not finish" });
+        }
+        try {
+          controller.close();
+        } catch {
+          // Already closed by the visitor leaving.
+        }
+      },
     });
 
-    const uploadedFileCid = await driveClient.uploadFile(
-      {
-        read: async function* () {
-          yield buffer;
-        },
-        name: media.name,
-        mimeType: media.type,
-        size: buffer.length,
+    after(() => {
+      if (!minted) return;
+      revalidatePath("/");
+      revalidatePath("/browse");
+      revalidatePath(`/nft/${minted.tokenId}`);
+    });
+
+    return new NextResponse(stream, {
+      headers: {
+        "Content-Type": "application/x-ndjson; charset=utf-8",
+        "Cache-Control": "no-store, no-transform",
       },
-      {}
-    );
-
-    console.log("Final Upload Response:", uploadedFileCid);
-
-    mediaUrl = urlFromCid(uploadedFileCid?.toString() || "");
-
-    const metadata = {
-      description,
-      external_url: externalLink,
-      image: mediaUrl,
-      name,
-      attributes: [],
-    };
-    console.log("Metadata:", metadata);
-
-    const metadataBuffer = Buffer.from(JSON.stringify(metadata));
-    const metadataUploadCid = await driveClient.uploadFile(
-      {
-        read: async function* () {
-          yield metadataBuffer;
-        },
-        name: "metadata.json",
-        mimeType: "application/json",
-        size: metadataBuffer.length,
-      },
-      {}
-    );
-
-    const cid = metadataUploadCid?.toString() || "";
-
-    console.log("Final Upload Response:", metadataUploadCid);
-
-    // Now we need to mint the NFT
-
-    const provider = new JsonRpcProvider(process.env.NEXT_PUBLIC_RPC_ENDPOINT);
-    const wallet = new Wallet(process.env.PRIVATE_KEY, provider);
-    const contract = new Contract(
-      process.env.NEXT_PUBLIC_CONTRACT_ADDRESS,
-      MINT_ABI,
-      wallet
-    );
-    const tx = await contract.mint(creator, cid, supply);
-
-    const receipt = await tx.wait();
-    console.log("Receipt:", receipt);
-
-    return NextResponse.json(
-      {
-        message: "NFT created successfully",
-        mediaUrl,
-        txHash: tx.hash,
-        cids: {
-          image: uploadedFileCid?.toString(),
-          metadata: metadataUploadCid?.toString(),
-        },
-      },
-      { status: 200 }
-    );
+    });
   } catch (error) {
     console.error("Error processing request:", error);
     return NextResponse.json(

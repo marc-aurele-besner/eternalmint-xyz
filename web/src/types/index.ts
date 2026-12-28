@@ -46,6 +46,9 @@ export type Metadata = {
 
 export type MintStage = "picture" | "metadata" | "token";
 
+/** Why a mint stopped. `ui.failure` in the translations words each of them. */
+export type MintFailure = "tooLarge" | "refused" | "unfinished";
+
 export type MintResult = {
   tokenId: string;
   txHash: string;
