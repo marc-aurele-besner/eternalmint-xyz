@@ -205,9 +205,10 @@ export const POST = async (req: NextRequest) => {
 
     after(() => {
       if (!minted) return;
-      revalidatePath("/");
-      revalidatePath("/browse");
-      revalidatePath(`/nft/${minted.tokenId}`);
+      // Every language of the pages that list NFTs or link to their neighbours.
+      revalidatePath("/[locale]", "page");
+      revalidatePath("/[locale]/browse", "page");
+      revalidatePath("/[locale]/nft/[tokenId]", "page");
     });
 
     return new NextResponse(stream, {

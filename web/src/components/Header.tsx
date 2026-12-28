@@ -1,79 +1,77 @@
 "use client";
 
-import { useAccountModal, useConnectModal } from "@rainbow-me/rainbowkit";
-import Image from "next/image";
+import {
+  useAccountModal,
+  useChainModal,
+  useConnectModal,
+} from "@rainbow-me/rainbowkit";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback } from "react";
 import { useAccount } from "wagmi";
-import { Routes } from "../constants/routes";
-import { truncateAddress } from "../utils/format";
+import { Routes } from "@/constants/routes";
+import { stripLocale } from "@/i18n/config";
+import { fill } from "@/i18n/createI18n";
+import { useI18n } from "@/i18n/I18nProvider";
+import { truncateAddress } from "@/utils/format";
+import { Brand } from "./Brand";
+import { PreferencePickers } from "./Preferences";
+
+const navLink =
+  "rounded-full px-2.5 py-[11px] whitespace-nowrap hover:bg-surface aria-[current=page]:bg-surface aria-[current=page]:font-[650] max-md:px-[9px] max-md:text-[15px] xl:px-3.5";
 
 export const Header: React.FC = () => {
-  const pathname = usePathname();
+  const { t, path } = useI18n();
+  const page = stripLocale(usePathname());
   const { openConnectModal } = useConnectModal();
   const { openAccountModal } = useAccountModal();
-  const { address, isConnected } = useAccount();
+  const { openChainModal } = useChainModal();
+  const { address } = useAccount();
 
-  const font = "font-manrope font-extrabold";
-  const hover =
-    "text-white hover:bg-gradient-to-r hover:from-blue-500 hover:via-purple-500 hover:to-red-500 hover:bg-clip-text hover:text-transparent";
-  const active =
-    "bg-gradient-to-r from-blue-500 via-purple-500 to-red-500 bg-clip-text text-transparent";
-
-  const activeOrHoverClass = useCallback(
-    (route: Routes) => `${font} ${pathname === route ? active : hover}`,
-    [pathname]
+  const link = (href: Routes, text: React.ReactNode, on: Routes[] = [href]) => (
+    <Link
+      href={path(href)}
+      aria-current={on.includes(page as Routes) ? "page" : undefined}
+      className={navLink}
+    >
+      {text}
+    </Link>
   );
 
   return (
-    <header className="flex justify-between items-center mb-8">
-      <Link
-        href={Routes.HOME}
-        aria-label="Eternal Mint — go to home"
-        className="flex items-center"
-      >
-        <Image
-          src="/images/EternalMint-LogoWithText.png"
-          alt="Eternal Mint — home"
-          width={255}
-          height={60}
-          sizes="255px"
-          priority
-        />
-      </Link>
+    <header className="sticky top-0 z-10 flex h-(--header) items-center gap-1.5 bg-background px-gutter max-nav:flex-wrap max-nav:content-center max-nav:gap-y-0.5 xl:gap-3">
+      <Brand
+        href={path(Routes.HOME)}
+        label={t.nav.home}
+        className={address ? "max-[430px]:hidden" : ""}
+      />
       <nav
-        aria-label="Primary"
-        className="flex gap-6 items-center"
+        aria-label={t.nav.primary}
+        className="ml-auto flex max-nav:order-last max-nav:-mx-2 max-nav:w-[calc(100%+16px)] max-md:justify-between"
       >
-        <Link href={Routes.HOME} className={activeOrHoverClass(Routes.HOME)}>
-          Home
-        </Link>
-        <Link
-          href={Routes.CREATE}
-          className={activeOrHoverClass(Routes.CREATE)}
-        >
-          Create Eternal NFTs
-        </Link>
-        <Link
-          href={Routes.BROWSE}
-          className={activeOrHoverClass(Routes.BROWSE)}
-        >
-          Browse NFTs
-        </Link>
-        {isConnected && (
-          <Link
-            href={Routes.MY_NFTS}
-            className={activeOrHoverClass(Routes.MY_NFTS)}
-          >
-            My NFTs
-          </Link>
-        )}
+        {link(Routes.HOME, t.nav.create, [Routes.HOME, Routes.CREATE])}
+        {link(Routes.BROWSE, t.nav.explore)}
+        {link(Routes.MY_NFTS, t.nav.mine)}
+        {/* Phones have room for one guide link, so it stands for both. */}
+        <span className="contents md:hidden">
+          {link(Routes.HOW_IT_WORKS, t.nav.guide, [
+            Routes.HOW_IT_WORKS,
+            Routes.WHY_IT_LASTS,
+          ])}
+        </span>
+        <span className="hidden md:contents">
+          {link(Routes.HOW_IT_WORKS, t.nav.how)}
+          {link(Routes.WHY_IT_LASTS, t.nav.why)}
+        </span>
+      </nav>
+      <div className="flex items-center gap-1.5 max-nav:ml-auto">
+        <PreferencePickers />
         {address ? (
           <button
             type="button"
-            onClick={openAccountModal}
-            className="px-3 py-2 font-manrope font-extrabold bg-gradient-to-r from-[#1E58FC] via-[#D914E4] to-[#F10419] text-white rounded-sm hover:bg-green-700 transition"
+            // On another network there is no account window, only this one.
+            onClick={() => (openAccountModal ?? openChainModal)?.()}
+            aria-label={fill(t.wallet.account, { address })}
+            className="btn max-md:px-3 max-md:text-sm"
           >
             {truncateAddress(address)}
           </button>
@@ -81,12 +79,14 @@ export const Header: React.FC = () => {
           <button
             type="button"
             onClick={openConnectModal}
-            className="px-3 py-2 font-manrope font-extrabold bg-gradient-to-r from-[#1E58FC] via-[#D914E4] to-[#F10419] text-white rounded-sm hover:bg-green-700 transition"
+            aria-label={t.wallet.connect}
+            className="btn max-md:px-3 max-md:text-sm"
           >
-            Connect Wallet
+            <span className="max-xl:hidden">{t.wallet.connect}</span>
+            <span className="xl:hidden">{t.wallet.connectShort}</span>
           </button>
         )}
-      </nav>
+      </div>
     </header>
   );
 };

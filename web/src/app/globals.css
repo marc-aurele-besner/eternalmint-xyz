@@ -1,31 +1,286 @@
 @import "tailwindcss";
 
-@theme {
-  --background-image-custom-bg: url("/images/Background.png");
-}
-
-@utility font-manrope {
-  font-family: var(--font-manrope), sans-serif;
-}
+/* `data-theme` is set before the first paint, see `constants/theme.ts`. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --background: #0b0b0d;
-  --foreground: #ffffff;
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #15171c;
+  --surface: #f1f2f4;
+  --border: #dfe1e6;
+  --muted: #5a5f6b;
+  --primary: #1a4be0;
+  --danger: #b0121f;
+  --success: #16663f;
+  /* Height of the sticky header, which wraps to two rows when narrow. */
+  --header: 64px;
 }
 
-@media (prefers-color-scheme: dark) {
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #14161a;
+  --foreground: #f3f4f6;
+  --surface: #21242a;
+  --border: #383c45;
+  --muted: #adb2bd;
+  --primary: #8fabff;
+  --danger: #ff9a9a;
+  --success: #82dbab;
+}
+
+@media (width < 72rem) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --header: 116px;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: "Inter", Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-brand: var(--font-manrope), system-ui, sans-serif;
+  --radius-card: 14px;
+  --breakpoint-nav: 72rem;
+  --spacing-gutter: clamp(16px, 4vw, 48px);
 }
 
-@utility text-balance {
-  text-wrap: balance;
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  h1,
+  h2 {
+    font-weight: 700;
+    line-height: 1.08;
+  }
+  h1 {
+    font-size: clamp(30px, 3.6vw, 48px);
+    letter-spacing: -0.03em;
+  }
+  h2 {
+    font-size: clamp(22px, 2.2vw, 30px);
+    letter-spacing: -0.02em;
+  }
+  h3 {
+    font-weight: 650;
+    line-height: 1.3;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button:not(:disabled),
+  select,
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+  }
+}
+
+@utility lead {
+  font-size: 18px;
+  color: var(--muted);
+}
+
+/* A band of the page, as wide as the text wants to be. */
+@utility section {
+  display: grid;
+  gap: 28px;
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding: clamp(36px, 5vw, 72px) var(--spacing-gutter);
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--background);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    transform 0.15s,
+    background-color 0.2s;
+  &:hover:not(:disabled) {
+    background-color: var(--surface);
+  }
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+@utility btn-main {
+  border-color: transparent;
+  background-color: #1e58fc;
+  color: #ffffff;
+  &:hover:not(:disabled) {
+    background-color: #1a4be0;
+  }
+}
+
+@utility btn-quiet {
+  border-color: transparent;
+  background-color: transparent;
+  padding-inline: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@utility field {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--muted);
+  border-radius: var(--radius-card);
+  background: var(--background);
+  color: var(--foreground);
+  &::placeholder {
+    color: var(--muted);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 1px var(--danger);
+  }
+}
+
+/* ===== What moves as the page scrolls ===== */
+/* Browsers without scroll timelines show the finished state of each one. */
+
+/* How far apart the sixteen pieces of a picture are, 0 to 1. */
+@property --apart {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0.5;
+}
+
+@layer components {
+  .pieces {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    aspect-ratio: 1;
+    gap: calc(var(--apart) * 3.2%);
+  }
+  .pieces > * {
+    background-size: 400% 400%;
+    border-radius: calc(var(--apart) * 6px);
+  }
+
+  /* The line over the three steps. It runs down their side on a phone. */
+  .steps {
+    position: relative;
+  }
+  .steps::before,
+  .steps::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    border-radius: 4px;
+    background: var(--border);
+  }
+  .steps::after {
+    background: #1e58fc;
+    transform-origin: top left;
+  }
+  @media (width < 48rem) {
+    .steps::before,
+    .steps::after {
+      inset: 0 auto 0 0;
+      width: 4px;
+      height: auto;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .rise {
+        animation: rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 220px;
+      }
+      /* Pictures glide inside their frame as they pass. */
+      .glide {
+        animation: glide linear both;
+        animation-timeline: view();
+      }
+      .pieces {
+        animation: apart linear both;
+        animation-timeline: view();
+      }
+      .steps-track {
+        view-timeline: --steps block;
+      }
+      .steps::after {
+        animation: fill linear both;
+        animation-timeline: --steps;
+        animation-range: cover 25% cover 65%;
+      }
+    }
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 60px;
+  }
+}
+@keyframes glide {
+  from {
+    object-position: 50% 0;
+    scale: 1.14;
+  }
+  to {
+    object-position: 50% 100%;
+    scale: 1;
+  }
+}
+@keyframes apart {
+  0%,
+  100% {
+    --apart: 0;
+  }
+  50% {
+    --apart: 1;
+  }
+}
+@keyframes fill {
+  from {
+    scale: 0 1;
+  }
+}
+@media (width < 48rem) {
+  @keyframes fill {
+    from {
+      scale: 1 0;
+    }
+  }
 }
