@@ -59,7 +59,11 @@ deno task dev
 
 Open [http://localhost:3006](http://localhost:3006) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+You can start editing the home page by modifying `web/src/app/[locale]/page.tsx`. The page auto-updates as you edit the file.
+
+### Languages
+
+The site is in English, French and Spanish. English has no prefix (`/browse`); the others do (`/fr/browse`, `/es/browse`). All text lives in `web/src/i18n/en.ts`, `fr.ts` and `es.ts`. `en.ts` sets the shape, so a missing translation fails the type check.
 
 ## Features
 
@@ -67,6 +71,7 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 - **Decentralized**: Fully decentralized platform ensuring eternal accessibility.
 - **Customizable**: Add custom names, supply, descriptions, and external links to your NFTs.
 - **Latest Creations**: View the latest NFTs created on the platform.
+- **Languages and theme**: English, French and Spanish, in light, dark or system theme.
 
 ## Learn More
 
