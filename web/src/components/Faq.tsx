@@ -1,43 +1,47 @@
-import { APP_CONFIG } from "@/config/app";
+export interface Entry {
+  title: string;
+  text: string;
+}
 
-const network = APP_CONFIG.evmNetwork.name;
-
-const QUESTIONS = [
-  {
-    question: "What is Eternal Mint?",
-    answer: `Eternal Mint is a decentralized NFT minting dapp. It mints ERC-1155 tokens on ${network} and stores both the picture and its details on the Autonomys distributed storage network, so they stay retrievable.`,
-  },
-  {
-    question: "How is my NFT stored permanently?",
-    answer:
-      "Each upload is content-addressed on Autonomys Auto-Drive, the network’s distributed storage layer. The resulting address is written into the token on chain, so anyone can find the picture directly from the token. No off-chain database is required.",
-  },
-  {
-    question: "Which network does Eternal Mint run on?",
-    answer: `The smart contract lives on ${network}. The Autonomys network uses a proof-of-storage consensus that rewards keeping data for the long term, which suits permanent NFTs.`,
-  },
-  {
-    question: "Do I need to run my own node to view NFTs?",
-    answer:
-      "No. Anyone can browse, transfer and view Eternal Mint NFTs through the public Autonomys gateway. It is the same data that on-chain clients resolve.",
-  },
-];
-
-export const Faq: React.FC = () => (
+/** Questions that open one by one. `open` shows the first answer already. */
+export const Faq: React.FC<{ questions: Entry[]; open?: boolean }> = ({
+  questions,
+  open = false,
+}) => (
   <div>
-    {QUESTIONS.map(({ question, answer }) => (
-      <details key={question} className="group border-b border-border">
-        <summary className="flex list-none items-center justify-between gap-4 py-[18px] [&::-webkit-details-marker]:hidden">
-          <h3 className="text-[19px] leading-snug">{question}</h3>
+    {questions.map(({ title, text }, i) => (
+      <details
+        key={title}
+        open={open && i === 0}
+        className="group border-b border-border"
+      >
+        <summary className="relative list-none py-[18px] pr-9 text-[17px] leading-snug font-semibold [&::-webkit-details-marker]:hidden">
+          {title}
           <span
             aria-hidden="true"
-            className="text-2xl leading-none transition-transform group-open:rotate-45 motion-reduce:transition-none"
+            className="absolute top-3.5 right-1.5 text-[26px] leading-none font-medium"
           >
-            +
+            <span className="group-open:hidden">+</span>
+            <span className="hidden group-open:inline">–</span>
           </span>
         </summary>
-        <p className="max-w-[66ch] pb-5">{answer}</p>
+        <p className="max-w-[66ch] pb-5">{text}</p>
       </details>
     ))}
   </div>
+);
+
+/** Short titles with a line or two under each. */
+export const Points: React.FC<{ points: Entry[]; className?: string }> = ({
+  points,
+  className = "md:grid-cols-3",
+}) => (
+  <dl className={`grid gap-x-10 gap-y-6.5 ${className}`}>
+    {points.map(({ title, text }) => (
+      <div key={title}>
+        <dt className="mb-1 text-lg leading-snug font-[650]">{title}</dt>
+        <dd className="max-w-[60ch] text-muted">{text}</dd>
+      </div>
+    ))}
+  </dl>
 );

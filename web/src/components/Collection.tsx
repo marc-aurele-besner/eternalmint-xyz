@@ -7,10 +7,11 @@ import { useAccount, useReadContract } from "wagmi";
 import { APP_CONFIG } from "@/config/app";
 import { currentChain } from "@/config/chains";
 import { TOKEN_READ_ABI } from "@/constants/contract";
-import { Routes } from "@/constants/routes";
+import { nftRoute, Routes } from "@/constants/routes";
+import { fill } from "@/i18n/createI18n";
+import { useI18n } from "@/i18n/I18nProvider";
 import { NFT } from "@/types";
-import { formatCopies } from "@/utils/format";
-import { Salon } from "./Gallery";
+import { Art } from "./Art";
 import { Notice } from "./Notice";
 import { TransferButton } from "./TransferButton";
 import { Unavailable } from "./Unavailable";
@@ -21,8 +22,14 @@ const fetchTokens = async (): Promise<NFT[]> => {
   return res.json();
 };
 
-/** What the connected wallet made or holds, with its live balance of each. */
-export const Collection: React.FC = () => {
+/**
+ * What the connected wallet made or holds, with its live balance of each.
+ * `children` is shown under the list, once there is one.
+ */
+export const Collection: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const { t, path, copies, date } = useI18n();
   const { address, status } = useAccount();
   const { openConnectModal } = useConnectModal();
   const tokens = useQuery({
@@ -44,20 +51,19 @@ export const Collection: React.FC = () => {
   });
 
   if (!address && (status === "connecting" || status === "reconnecting")) {
-    return <p role="status">Looking for your wallet…</p>;
+    return <p role="status">{t.wallet.looking}</p>;
   }
   if (!address) {
     return (
       <Notice
-        title="Connect to see your works"
+        title={t.mine.connectTitle}
         actions={
           <button type="button" onClick={openConnectModal} className="btn">
-            Connect wallet
+            {t.wallet.connect}
           </button>
         }
       >
-        Your wallet address is how we know which works are yours. Connecting
-        costs nothing and moves nothing.
+        {t.mine.connectText}
       </Notice>
     );
   }
@@ -68,7 +74,7 @@ export const Collection: React.FC = () => {
   ) {
     return (
       <Unavailable
-        title="Your collection did not load"
+        title={t.mine.failed}
         action={
           <button
             type="button"
@@ -77,7 +83,7 @@ export const Collection: React.FC = () => {
               tokens.isError ? tokens.refetch() : balances.refetch()
             }
           >
-            Try again
+            {t.mine.retry}
           </button>
         }
       />
@@ -85,15 +91,11 @@ export const Collection: React.FC = () => {
   }
   if (!tokens.data || (tokens.data.length > 0 && !balances.data)) {
     return (
-      <div
-        role="status"
-        aria-label="Loading your collection"
-        className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3"
-      >
+      <div role="status" aria-label={t.mine.loading} className="grid gap-3.5">
         {[0, 1, 2].map((i) => (
           <div
             key={i}
-            className="aspect-square animate-pulse bg-surface motion-reduce:animate-none"
+            className="h-19 rounded-card bg-surface motion-safe:animate-pulse"
           />
         ))}
       </div>
@@ -112,32 +114,56 @@ export const Collection: React.FC = () => {
   if (!mine.length) {
     return (
       <Notice
-        title="Nothing here yet"
+        title={t.mine.emptyTitle}
         actions={
-          <Link href={Routes.CREATE} className="btn btn-mint">
-            Add your first work
+          <Link href={path(Routes.CREATE)} className="btn btn-main">
+            {t.mine.emptyAction}
           </Link>
         }
       >
-        Pick a picture, give it a name, and it will hang here.
+        {t.mine.emptyText}
       </Notice>
     );
   }
   return (
-    <Salon
-      nfts={mine}
-      renderExtra={(nft) => (
-        <>
-          <p className="font-bold">
-            You hold {formatCopies(held.get(nft.tokenId)!)}
-          </p>
-          <TransferButton
-            nft={nft}
-            available={held.get(nft.tokenId)!}
-            onTransferred={balances.refetch}
-          />
-        </>
-      )}
-    />
+    <>
+      <ul>
+        {mine.map((nft) => {
+          const available = held.get(nft.tokenId)!;
+          const created =
+            nft.blockTimestamp &&
+            fill(t.mine.createdOn, { date: date(nft.blockTimestamp) });
+          return (
+            <li
+              key={nft.tokenId}
+              className="grid grid-cols-[60px_minmax(0,1fr)_auto] items-center gap-3 border-b border-border py-3.5 md:grid-cols-[76px_minmax(0,1fr)_auto] md:gap-4.5"
+            >
+              <Art
+                nft={nft}
+                sizes="76px"
+                className="aspect-square rounded-[10px] object-cover"
+              />
+              <div className="grid gap-0.5">
+                <Link
+                  href={path(nftRoute(nft.tokenId))}
+                  className="font-semibold wrap-anywhere underline-offset-3 hover:underline"
+                >
+                  {nft.name}
+                </Link>
+                <span className="text-sm text-muted">
+                  {[copies(available), created].filter(Boolean).join(", ")}
+                </span>
+              </div>
+              <TransferButton
+                nft={nft}
+                available={available}
+                onTransferred={balances.refetch}
+              />
+            </li>
+          );
+        })}
+      </ul>
+      {children}
+    </>
   );
 };

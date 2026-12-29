@@ -1,74 +1,92 @@
 "use client";
 
-import { useAccountModal, useConnectModal } from "@rainbow-me/rainbowkit";
-import Image from "next/image";
+import {
+  useAccountModal,
+  useChainModal,
+  useConnectModal,
+} from "@rainbow-me/rainbowkit";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
 import { useAccount } from "wagmi";
-import { Routes } from "../constants/routes";
-import { truncateAddress } from "../utils/format";
-import { FloorPlan } from "./FloorPlan";
+import { Routes } from "@/constants/routes";
+import { stripLocale } from "@/i18n/config";
+import { fill } from "@/i18n/createI18n";
+import { useI18n } from "@/i18n/I18nProvider";
+import { truncateAddress } from "@/utils/format";
+import { Brand } from "./Brand";
+import { PreferencePickers } from "./Preferences";
 
-const LINKS = [
-  { href: Routes.BROWSE, text: "Gallery" },
-  { href: Routes.CREATE, text: "Add your work" },
-];
+const navLink =
+  "rounded-full px-2.5 py-[11px] whitespace-nowrap hover:bg-surface aria-[current=page]:bg-surface aria-[current=page]:font-[650] max-md:px-[9px] max-md:text-[15px] xl:px-3.5";
 
-export const Header: React.FC<{ className?: string }> = ({
-  className = "",
-}) => {
-  const pathname = usePathname();
+export const Header: React.FC = () => {
+  const { t, path } = useI18n();
+  const page = stripLocale(usePathname());
   const { openConnectModal } = useConnectModal();
   const { openAccountModal } = useAccountModal();
-  const { address, isConnected } = useAccount();
-  const [planOpen, setPlanOpen] = useState(false);
+  const { openChainModal } = useChainModal();
+  const { address } = useAccount();
 
-  const links = isConnected
-    ? [...LINKS, { href: Routes.MY_NFTS, text: "Your collection" }]
-    : LINKS;
+  const link = (href: Routes, text: React.ReactNode, on: Routes[] = [href]) => (
+    <Link
+      href={path(href)}
+      aria-current={on.includes(page as Routes) ? "page" : undefined}
+      className={navLink}
+    >
+      {text}
+    </Link>
+  );
 
   return (
-    <header
-      className={`flex h-[78px] items-center gap-x-1 px-[clamp(16px,3vw,44px)] md:gap-x-5 ${className}`}
-    >
-      <Link
-        href={Routes.HOME}
-        aria-label="Eternal Mint, home"
-        className="mr-auto flex min-h-11 items-center gap-2.5 text-[21px] font-light tracking-tight"
+    <header className="sticky top-0 z-10 flex h-(--header) items-center gap-1.5 bg-background px-gutter max-nav:flex-wrap max-nav:content-center max-nav:gap-y-0.5 xl:gap-3">
+      <Brand
+        href={path(Routes.HOME)}
+        label={t.nav.home}
+        className={address ? "max-[430px]:hidden" : ""}
+      />
+      <nav
+        aria-label={t.nav.primary}
+        className="ml-auto flex max-nav:order-last max-nav:-mx-2 max-nav:w-[calc(100%+16px)] max-md:justify-between"
       >
-        <Image src="/logo.svg" alt="" width={40} height={40} unoptimized />
-        <span className="whitespace-nowrap max-md:hidden">
-          <b className="font-extrabold">Eternal</b> Mint
+        {link(Routes.HOME, t.nav.create, [Routes.HOME, Routes.CREATE])}
+        {link(Routes.BROWSE, t.nav.explore)}
+        {link(Routes.MY_NFTS, t.nav.mine)}
+        {/* Phones have room for one guide link, so it stands for both. */}
+        <span className="contents md:hidden">
+          {link(Routes.HOW_IT_WORKS, t.nav.guide, [
+            Routes.HOW_IT_WORKS,
+            Routes.WHY_IT_LASTS,
+          ])}
         </span>
-      </Link>
-      <nav aria-label="Primary" className="flex max-md:hidden">
-        {links.map(({ href, text }) => (
-          <Link
-            key={href}
-            href={href}
-            aria-current={pathname === href ? "page" : undefined}
-            className="px-3 py-2.5 font-bold decoration-[3px] underline-offset-8 hover:underline aria-[current=page]:underline"
-          >
-            {text}
-          </Link>
-        ))}
+        <span className="hidden md:contents">
+          {link(Routes.HOW_IT_WORKS, t.nav.how)}
+          {link(Routes.WHY_IT_LASTS, t.nav.why)}
+        </span>
       </nav>
-      <button
-        type="button"
-        onClick={() => setPlanOpen(true)}
-        className="btn btn-quiet"
-      >
-        Floor plan
-      </button>
-      <button
-        type="button"
-        onClick={address ? openAccountModal : openConnectModal}
-        className="btn max-md:px-3 max-md:text-[15px]"
-      >
-        {address ? truncateAddress(address) : "Connect wallet"}
-      </button>
-      {planOpen && <FloorPlan onClose={() => setPlanOpen(false)} />}
+      <div className="flex items-center gap-1.5 max-nav:ml-auto">
+        <PreferencePickers />
+        {address ? (
+          <button
+            type="button"
+            // On another network there is no account window, only this one.
+            onClick={() => (openAccountModal ?? openChainModal)?.()}
+            aria-label={fill(t.wallet.account, { address })}
+            className="btn max-md:px-3 max-md:text-sm"
+          >
+            {truncateAddress(address)}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={openConnectModal}
+            aria-label={t.wallet.connect}
+            className="btn max-md:px-3 max-md:text-sm"
+          >
+            <span className="max-xl:hidden">{t.wallet.connect}</span>
+            <span className="xl:hidden">{t.wallet.connectShort}</span>
+          </button>
+        )}
+      </div>
     </header>
   );
 };

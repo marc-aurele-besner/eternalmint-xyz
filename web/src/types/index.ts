@@ -22,8 +22,6 @@ export type ArtInfo = {
   width: number;
   height: number;
   animated: boolean;
-  /** Dark wall colour taken from the picture, safe behind white text. */
-  wall: string;
   /** Tiny data URL that stands in while the picture loads. */
   preview?: string;
 };
@@ -47,6 +45,9 @@ export type Metadata = {
 };
 
 export type MintStage = "picture" | "metadata" | "token";
+
+/** Why a mint stopped. `ui.failure` in the translations words each of them. */
+export type MintFailure = "tooLarge" | "refused" | "unfinished";
 
 export type MintResult = {
   tokenId: string;

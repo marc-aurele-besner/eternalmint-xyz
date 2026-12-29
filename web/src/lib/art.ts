@@ -4,14 +4,12 @@ import sharp from "sharp";
 import { APP_CONFIG } from "@/config/app";
 import { ArtInfo } from "@/types";
 import { ART_WIDTHS } from "./cid";
-import { DEFAULT_WALL, wallColor } from "./color";
 import { readFile } from "./storage";
 
 export const DEFAULT_ART: ArtInfo = {
   width: 1,
   height: 1,
   animated: false,
-  wall: DEFAULT_WALL,
 };
 
 // The first frame sits at the start of a GIF. Reading 2 MB instead of the
@@ -103,9 +101,7 @@ export const describeArt = async (cid: string): Promise<ArtInfo> => {
   const { still, width, height, animated } = await readMaster(cid);
   const image = sharp(Buffer.from(still, "base64"));
   const small = await image.resize({ width: 160 }).png().toBuffer();
-  const flat = await sharp(small).flatten({ background: "#ffffff" }).toBuffer();
-  const [{ dominant }, { isOpaque }, preview] = await Promise.all([
-    sharp(flat).stats(),
+  const [{ isOpaque }, preview] = await Promise.all([
     sharp(small).stats(),
     sharp(small).resize({ width: 16 }).webp({ quality: 40 }).toBuffer(),
   ]);
@@ -113,7 +109,6 @@ export const describeArt = async (cid: string): Promise<ArtInfo> => {
     width,
     height,
     animated,
-    wall: wallColor(dominant.r, dominant.g, dominant.b),
     // It stays behind the picture, so it would show through a clear one.
     preview: isOpaque
       ? `data:image/webp;base64,${preview.toString("base64")}`

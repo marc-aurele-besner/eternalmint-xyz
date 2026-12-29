@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { fill } from "@/i18n/createI18n";
+import { useI18n } from "@/i18n/I18nProvider";
 import { NFT } from "@/types";
 import { TransferModal } from "./TransferModal";
 
@@ -8,13 +10,16 @@ interface TransferButtonProps {
   nft: NFT;
   available: number;
   onTransferred: () => void;
+  className?: string;
 }
 
 export const TransferButton: React.FC<TransferButtonProps> = ({
   nft,
   available,
   onTransferred,
+  className = "",
 }) => {
+  const t = useI18n().t.transfer;
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -22,10 +27,10 @@ export const TransferButton: React.FC<TransferButtonProps> = ({
         type="button"
         onClick={() => setOpen(true)}
         disabled={available === 0}
-        aria-label={`Transfer ${nft.name}`}
-        className="btn"
+        aria-label={fill(t.label, { name: nft.name })}
+        className={`btn ${className}`}
       >
-        {available === 0 ? "None left" : "Transfer"}
+        {available === 0 ? t.none : t.action}
       </button>
       {open && (
         <TransferModal

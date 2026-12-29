@@ -1,4 +1,4 @@
-import { MintResult, MintStage, MintUpdate } from "@/types";
+import { MintFailure, MintResult, MintStage, MintUpdate } from "@/types";
 
 export interface MintRequest {
   name: string;
@@ -9,9 +9,19 @@ export interface MintRequest {
   creator: string;
 }
 
+/** Says what went wrong as a code, so the page can word it in any language. */
+export class MintError extends Error {
+  constructor(
+    readonly failure: MintFailure,
+    detail: string = failure,
+  ) {
+    super(detail);
+  }
+}
+
 /**
  * Sends a mint to `/api/mint` and reports each stage as the server reaches it.
- * Throws an Error whose message can be shown to the visitor.
+ * Throws a `MintError` when the server says no or stops answering.
  */
 export const mintNft = async (
   request: MintRequest,
@@ -23,16 +33,12 @@ export const mintNft = async (
   }
 
   const response = await fetch("/api/mint", { method: "POST", body });
-  if (response.status === 413) {
-    throw new Error("The picture is too large for our server.");
-  }
+  if (response.status === 413) throw new MintError("tooLarge");
   if (response.status === 400) {
     const { message } = (await response.json()) as { message: string };
-    throw new Error(`${message}.`.replace(/\.\.$/, "."));
+    throw new MintError("refused", message);
   }
-  if (!response.ok || !response.body) {
-    throw new Error("The mint did not finish.");
-  }
+  if (!response.ok || !response.body) throw new MintError("unfinished");
 
   const reader = response.body
     .pipeThrough(new TextDecoderStream())
@@ -46,9 +52,9 @@ export const mintNft = async (
     for (const line of lines.filter(Boolean)) {
       const update = JSON.parse(line) as MintUpdate;
       if ("result" in update) return update.result;
-      if ("error" in update) throw new Error(`${update.error}.`);
+      if ("error" in update) throw new MintError("unfinished", update.error);
       onStage(update.stage);
     }
   }
-  throw new Error("The connection dropped before the mint finished.");
+  throw new MintError("unfinished", "The connection dropped");
 };

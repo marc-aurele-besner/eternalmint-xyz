@@ -1,5 +1,6 @@
 import { ART_WIDTHS, artUrl } from "@/lib/cid";
 import { NFT } from "@/types";
+import { Icon } from "./Icon";
 
 interface ArtProps {
   nft: NFT;
@@ -10,7 +11,7 @@ interface ArtProps {
   eager?: boolean;
 }
 
-/** A work as a still. The small versions come from `/api/art`. */
+/** A picture as a still. The small versions come from `/api/art`. */
 export const Art: React.FC<ArtProps> = ({
   nft,
   sizes,
@@ -20,9 +21,11 @@ export const Art: React.FC<ArtProps> = ({
   if (!nft.imageCid) {
     return (
       <span
+        role="img"
+        aria-label={nft.name}
         className={`grid aspect-square w-full place-items-center bg-surface text-muted ${className}`}
       >
-        No picture
+        <Icon name="picture" className="size-1/4 max-w-16" />
       </span>
     );
   }
@@ -45,7 +48,7 @@ export const Art: React.FC<ArtProps> = ({
           ? { background: `url(${nft.art.preview}) center / cover` }
           : undefined
       }
-      className={`block h-auto w-full ${className}`}
+      className={`block w-full ${className}`}
     />
   );
 };

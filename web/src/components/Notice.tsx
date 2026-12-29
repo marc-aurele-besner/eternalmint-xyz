@@ -17,9 +17,9 @@ export const Notice: React.FC<NoticeProps> = ({
 }) => (
   <div
     role={role}
-    className="grid max-w-[720px] justify-items-start gap-3.5 bg-surface p-[clamp(24px,5vw,56px)]"
+    className="grid max-w-[720px] justify-items-start gap-3.5 rounded-card bg-surface p-[clamp(24px,5vw,56px)]"
   >
-    <Heading className="text-[clamp(28px,4vw,44px)]">{title}</Heading>
+    <Heading>{title}</Heading>
     <p>{children}</p>
     {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
   </div>

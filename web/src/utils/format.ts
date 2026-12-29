@@ -16,18 +16,3 @@ export const truncateAddress = (address: string): string =>
 
 /** Truncates a CID as `abcdefghij…uvwxyz` (10 / 6 split). */
 export const truncateCid = (cid: string): string => truncate(cid, 10, 6);
-
-export const formatNumber = (value: number): string =>
-  value.toLocaleString("en-US");
-
-export const formatCopies = (count: number): string =>
-  `${formatNumber(count)} ${count === 1 ? "copy" : "copies"}`;
-
-/** Unix seconds to a date such as `10 Oct 2025`, in UTC so every render agrees. */
-export const formatDate = (timestamp: number): string =>
-  new Date(timestamp * 1000).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });

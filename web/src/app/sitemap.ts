@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/config/app";
+import { nftRoute, Routes } from "@/constants/routes";
+import { languageUrls } from "@/i18n/metadata";
 import { listTokenRecords } from "@/lib/tokens";
 
 // Re-generate at most once per hour so new mints get listed without a redeploy.
@@ -12,9 +14,11 @@ const PUBLIC_ROUTES: Array<{
   changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"];
   priority: number;
 }> = [
-  { path: "/", changeFrequency: "daily", priority: 1 },
-  { path: "/create", changeFrequency: "weekly", priority: 0.9 },
-  { path: "/browse", changeFrequency: "hourly", priority: 0.9 },
+  { path: Routes.HOME, changeFrequency: "daily", priority: 1 },
+  { path: Routes.CREATE, changeFrequency: "weekly", priority: 0.9 },
+  { path: Routes.BROWSE, changeFrequency: "hourly", priority: 0.9 },
+  { path: Routes.HOW_IT_WORKS, changeFrequency: "monthly", priority: 0.7 },
+  { path: Routes.WHY_IT_LASTS, changeFrequency: "monthly", priority: 0.7 },
   { path: "/how-it-works", changeFrequency: "monthly", priority: 0.7 },
 ];
 
@@ -24,6 +28,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = PUBLIC_ROUTES.map(
     ({ path, changeFrequency, priority }) => ({
       url: `${SITE_URL}${path}`,
+      alternates: { languages: languageUrls(path) },
       lastModified: now,
       changeFrequency,
       priority,
@@ -34,7 +39,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let nftEntries: MetadataRoute.Sitemap = [];
   try {
     nftEntries = (await listTokenRecords()).map((token) => ({
-      url: `${SITE_URL}/nft/${token.tokenId}`,
+      url: `${SITE_URL}${nftRoute(token.tokenId)}`,
+      alternates: { languages: languageUrls(nftRoute(token.tokenId)) },
       lastModified: token.blockTimestamp
         ? new Date(token.blockTimestamp * 1000)
         : undefined,
