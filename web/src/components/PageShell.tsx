@@ -1,38 +1,47 @@
 import { Footer } from "./Footer";
 import { Header } from "./Header";
 
-const DEFAULT_CLASS = "min-h-screen p-8 pb-20 sm:p-20 text-white";
-
 interface PageShellProps {
-  /** Optional centered H1 shown between the header and the page body. */
+  /** Large H1 above the body. Leave it out when the page brings its own. */
   title?: string;
-  /** Override the wrapper's default padding (e.g. the home page is denser). */
-  className?: string;
+  /** Opens on a dark wall, so the header lies over it in white. */
+  wall?: boolean;
+  /** Keeps the header in view, for the long walk on the home page. */
+  sticky?: boolean;
   children: React.ReactNode;
 }
 
 /**
- * Shared layout shell used by every page: top nav, optional title, content,
- * and footer. Renders the same `min-h-screen text-white` container plus the
- * standard `text-center mb-8` title block used by the browsable pages.
- *
- * Wraps the page body in a semantic `<main>` landmark for accessibility and
- * SEO so assistive tech and crawlers can skip the nav / footer chrome.
+ * Shared layout: skip link, header, `<main>` landmark and footer. A titled page
+ * also gets the standard padding; the others run edge to edge.
  */
 export const PageShell: React.FC<PageShellProps> = ({
   title,
-  className = DEFAULT_CLASS,
+  wall = false,
+  sticky = false,
   children,
 }) => (
-  <div className={className}>
-    <Header />
-    <main id="main-content">
-      {title && (
-        <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold">{title}</h1>
+  <div className="flex min-h-svh flex-col">
+    <a
+      href="#main-content"
+      className="absolute left-4 z-50 -translate-y-full bg-background px-4 py-3 font-bold text-foreground focus:translate-y-4"
+    >
+      Skip to content
+    </a>
+    <Header
+      className={`${wall ? "on-wall z-20 -mb-[78px]" : ""} ${sticky ? "sticky top-0" : "relative"}`}
+    />
+    <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+      {title ? (
+        <div className="grid gap-9 px-[clamp(16px,5vw,80px)] pt-[clamp(20px,3vw,48px)] pb-20">
+          <h1 className="text-[clamp(48px,9vw,140px)] leading-[0.9] tracking-[-0.055em]">
+            {title}
+          </h1>
+          {children}
         </div>
+      ) : (
+        children
       )}
-      {children}
     </main>
     <Footer />
   </div>

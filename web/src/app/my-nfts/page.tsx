@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MyNftList } from "@/components/MyNftList";
+import { Collection } from "@/components/Collection";
 import { PageShell } from "@/components/PageShell";
 import { SITE_URL } from "@/config/app";
 
@@ -8,7 +8,7 @@ import { SITE_URL } from "@/config/app";
 export const metadata: Metadata = {
   title: "My NFTs",
   description:
-    "Manage the NFTs you have minted on Eternal Mint — view balances and transfer tokens.",
+    "The NFTs your wallet made or holds on Eternal Mint: check balances and transfer tokens.",
   alternates: {
     canonical: `${SITE_URL}/my-nfts`,
   },
@@ -24,8 +24,8 @@ export const metadata: Metadata = {
 
 export default function MyNftsPage() {
   return (
-    <PageShell title="My NFTs">
-      <MyNftList />
+    <PageShell title="Your collection">
+      <Collection />
     </PageShell>
   );
 }

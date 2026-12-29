@@ -1,31 +1,306 @@
 @import "tailwindcss";
 
-@theme {
-  --background-image-custom-bg: url("/images/Background.png");
-}
-
-@utility font-manrope {
-  font-family: var(--font-manrope), sans-serif;
-}
-
 :root {
-  --background: #0b0b0d;
-  --foreground: #ffffff;
+  --background: #f4f4f2;
+  --foreground: #17151a;
+  --surface: #e8e7e4;
+  --border: #c9c7c2;
+  --muted: #57544f;
+  --danger: #b0121f;
+  --success: #16663f;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #121114;
+    --foreground: #ffffff;
+    --surface: #1e1c21;
+    --border: #3c3942;
+    --muted: #b8b3bd;
+    --danger: #ff9a9a;
+    --success: #82dbab;
   }
 }
 
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: "Inter", Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-muted: var(--muted);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --font-sans: var(--font-manrope), system-ui, sans-serif;
+  --font-display: var(--font-syne), var(--font-manrope), sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --shadow-hung: 0 2px 3px rgb(0 0 0 / 0.35), 0 26px 40px -10px rgb(0 0 0 / 0.5);
 }
 
-@utility text-balance {
-  text-wrap: balance;
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+/* Anything standing on a coloured wall is white on dark, in both themes. */
+@utility on-wall {
+  --background: #17101f;
+  --foreground: #ffffff;
+  --surface: rgb(255 255 255 / 0.12);
+  --border: rgb(255 255 255 / 0.3);
+  --muted: rgb(255 255 255 / 0.85);
+  --danger: #ffb3b3;
+  --success: #9be8bd;
+  color: #ffffff;
+  color-scheme: dark;
+}
+
+/* A printed label: black on paper, in both themes. */
+@utility paper {
+  --background: #fbfaf7;
+  --foreground: #17151a;
+  --surface: #eceae4;
+  --border: #c9c7c2;
+  --muted: #55505b;
+  --danger: #b0121f;
+  --success: #16663f;
+  background: #fbfaf7;
+  color: #17151a;
+  color-scheme: light;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    transform 0.15s,
+    background-color 0.2s;
+  &:hover:not(:disabled) {
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  &:disabled {
+    opacity: 0.6;
+  }
+}
+
+@utility btn-mint {
+  border-color: transparent;
+  color: #ffffff;
+  background-origin: border-box;
+  background-image: linear-gradient(90deg, #1e58fc, #b40fbe 55%, #d3031a);
+}
+
+@utility btn-quiet {
+  border-color: transparent;
+  padding-inline: 12px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+@utility field {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--muted);
+  background: var(--background);
+  color: var(--foreground);
+  &::placeholder {
+    color: var(--muted);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 1px var(--danger);
+  }
+}
+
+/* ===== The wall you walk along ===== */
+/* GalleryWalk sets --p (0 to 1, how far through) and --dist (track overflow). */
+@layer components {
+  .walk {
+    --p: 0;
+    height: calc(var(--dist) + 100svh);
+  }
+  .walk-pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: clip;
+    /* GalleryWalk writes these keyframes, one stop per work. */
+    animation: gallery-walls 1s linear paused both;
+    animation-delay: calc(var(--p) * -1s);
+  }
+  .walk-pin::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      60% 75% at 50% 26%,
+      rgb(255 255 255 / 0.17),
+      transparent 70%
+    );
+  }
+  .walk-floor {
+    position: absolute;
+    inset: auto 0 0;
+    height: 15%;
+    border-top: 5px solid rgb(255 255 255 / 0.16);
+    background: linear-gradient(rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.34));
+  }
+  .walk-track {
+    position: absolute;
+    inset: 0 auto 15% 0;
+    width: max-content;
+    display: flex;
+    align-items: center;
+    gap: 9vw;
+    padding: 84px 14vw 24px 0;
+    transform: translate3d(calc(var(--p) * var(--dist) * -1), 0, 0);
+  }
+  .walk-door {
+    width: 74vw;
+    padding-left: clamp(16px, 5vw, 80px);
+  }
+  .walk-door h1 {
+    font-size: min(7.6vw, 17svh);
+    line-height: 0.9;
+    letter-spacing: -0.055em;
+  }
+  .work {
+    --h: 60svh;
+    display: flex;
+    align-items: flex-end;
+    gap: 22px;
+  }
+  .work-frame {
+    flex: none;
+    height: min(var(--h), 46vw / var(--ratio));
+    aspect-ratio: var(--ratio);
+  }
+  .work:nth-child(4n + 3) {
+    --h: 44svh;
+    align-self: flex-start;
+    margin-top: 5svh;
+  }
+  .work:nth-child(4n) {
+    --h: 56svh;
+  }
+  .work:nth-child(4n + 1) {
+    --h: 40svh;
+    align-self: flex-end;
+  }
+
+  @media (width < 52rem) {
+    .walk-track {
+      gap: 60px;
+    }
+    .walk-door {
+      width: 100vw;
+      padding-right: 16px;
+    }
+    .walk-door h1 {
+      font-size: min(11vw, 13.5svh);
+    }
+    .work:nth-child(n) {
+      --w: min(74vw, 40svh);
+      flex-direction: column;
+      align-items: flex-start;
+      align-self: center;
+      margin: 0;
+    }
+    .work .work-frame {
+      width: var(--w);
+      height: auto;
+    }
+    .work .plaque {
+      width: var(--w);
+    }
+  }
+
+  /* Without motion or scripts the wall becomes a strip you slide yourself. */
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    .walk {
+      height: auto;
+    }
+    .walk-pin {
+      position: relative;
+      overflow-x: auto;
+      animation: none;
+      background-color: #2a1f78;
+    }
+    .walk-floor {
+      display: none;
+    }
+    .walk-track {
+      position: relative;
+      height: 100%;
+      transform: none;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 60px;
+    }
+  }
+  @keyframes hang {
+    from {
+      opacity: 0;
+      translate: 0 -40px;
+      rotate: -3deg;
+    }
+  }
+  .hang {
+    animation: hang 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .rise {
+        animation: rise linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 220px;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hang {
+      animation: none;
+    }
+  }
 }

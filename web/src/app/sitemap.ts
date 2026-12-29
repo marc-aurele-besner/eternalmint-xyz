@@ -1,5 +1,9 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/config/app";
+import { listTokenRecords } from "@/lib/tokens";
+
+// Re-generate at most once per hour so new mints get listed without a redeploy.
+export const revalidate = 3600;
 
 // Public routes listed for crawlers. Wallet-only routes (`/my-nfts`) are
 // excluded — they're blocked by `robots.ts` and don't make sense to submit.
@@ -11,6 +15,7 @@ const PUBLIC_ROUTES: Array<{
   { path: "/", changeFrequency: "daily", priority: 1 },
   { path: "/create", changeFrequency: "weekly", priority: 0.9 },
   { path: "/browse", changeFrequency: "hourly", priority: 0.9 },
+  { path: "/how-it-works", changeFrequency: "monthly", priority: 0.7 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -25,44 +30,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }),
   );
 
-  // NFT detail pages — long-tail SEO surface for individual tokens. We
-  // currently mint via the contract on Autonomys Chronos and index events in
-  // The Graph; query that subgraph here so newly minted NFTs are discoverable
-  // without a redeploy.
-  const subgraphUrl = process.env.NEXT_PUBLIC_SUBGRAPH_API;
+  // NFT detail pages: long-tail SEO surface for individual tokens.
   let nftEntries: MetadataRoute.Sitemap = [];
-  if (subgraphUrl) {
-    try {
-      const res = await fetch(subgraphUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          query: `query RecentMints { nftMinteds(first: 100, orderBy: blockTimestamp, orderDirection: desc) { id tokenId blockTimestamp } }`,
-        }),
-        // Re-generate at most once per hour so we don't hammer the subgraph.
-        next: { revalidate: 3600 },
-      });
-      if (res.ok) {
-        const payload = (await res.json()) as {
-          data?: {
-            nftMinteds: Array<{
-              id: string;
-              tokenId: string;
-              blockTimestamp: string;
-            }>;
-          };
-        };
-        nftEntries = (payload.data?.nftMinteds ?? []).map((nft) => ({
-          url: `${SITE_URL}/nft/${nft.tokenId}`,
-          lastModified: new Date(Number(nft.blockTimestamp) * 1000),
-          changeFrequency: "weekly",
-          priority: 0.6,
-        }));
-      }
-    } catch {
-      // Subgraph unreachable — fall back to the static routes only. Search
-      // engines won't penalise us for missing recent mints.
-    }
+  try {
+    nftEntries = (await listTokenRecords()).map((token) => ({
+      url: `${SITE_URL}/nft/${token.tokenId}`,
+      lastModified: token.blockTimestamp
+        ? new Date(token.blockTimestamp * 1000)
+        : undefined,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    }));
+  } catch (error) {
+    // Fall back to the static routes. Search engines won't penalise us for
+    // missing recent mints.
+    console.error("Failed to list tokens for the sitemap", error);
   }
 
   return [...staticEntries, ...nftEntries];

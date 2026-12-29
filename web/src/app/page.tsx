@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { CreateNFTForm } from "../components/CreateNFTForm";
-import { LatestNFTList } from "../components/LatestNFTList";
-import { PageShell } from "../components/PageShell";
+import Link from "next/link";
+import { Faq } from "@/components/Faq";
+import { GalleryWalk } from "@/components/GalleryWalk";
+import { PageShell } from "@/components/PageShell";
 import { SITE_URL } from "@/config/app";
-import { fetchAndMapNfts } from "@/lib/subgraph";
+import { Routes } from "@/constants/routes";
+import { listTokens } from "@/lib/tokens";
+import { NFT } from "@/types";
 
 export const metadata: Metadata = {
   title: "Eternal Mint — Decentralized NFT Minting on Autonomys",
@@ -30,101 +33,48 @@ export const metadata: Metadata = {
   },
 };
 
-// ISR: refresh the latest-NFT list every 5 minutes so freshly minted NFTs
-// show up in search results without a redeploy.
+// ISR: refresh the wall every 5 minutes so freshly minted NFTs show up in
+// search results without a redeploy.
 export const revalidate = 300;
 
+/** Works on the home page's wall. The gallery has the rest. */
+const WALL_SIZE = 8;
+
 export default async function Home() {
-  let latestNfts: Awaited<ReturnType<typeof fetchAndMapNfts>> = [];
+  let nfts: NFT[] = [];
+  let unavailable = false;
   try {
-    latestNfts = await fetchAndMapNfts({ limit: 10 });
+    nfts = await listTokens(WALL_SIZE);
   } catch (error) {
-    // Subgraph outage should not blank the entire home page — log and render
-    // the rest of the content with an empty latest list.
-    console.error("Failed to load latest NFTs", error);
+    // An outage should not blank the page, and must not pass for an empty wall.
+    console.error("Failed to load the wall", error);
+    unavailable = true;
   }
 
   return (
-    <PageShell>
+    <PageShell wall sticky>
+      <GalleryWalk nfts={nfts} unavailable={unavailable} />
       <section
-        aria-labelledby="hero-heading"
-        className="mx-auto max-w-4xl px-6 pt-2 pb-10 text-center"
-      >
-        <h1
-          id="hero-heading"
-          className="text-4xl sm:text-5xl font-manrope font-extrabold tracking-tight"
-        >
-          Mint Once, Own Forever
-        </h1>
-        <p className="mt-4 text-lg text-white/80">
-          Eternal Mint is a fully decentralized NFT platform built on the
-          Autonomys network. Every NFT you mint is stored on a distributed
-          storage layer — your art stays online, censorship-resistant, and
-          accessible for as long as the chain runs.
-        </p>
-        <p className="mt-3 text-base text-white/70">
-          No central server. No takedowns. No broken links. Just your work,
-          pinned to a permanent network you actually own.
-        </p>
-      </section>
-
-      <CreateNFTForm />
-      <LatestNFTList nfts={latestNfts} />
-
-      <section
+        id="before-you-mint"
         aria-labelledby="faq-heading"
-        className="mx-auto mt-16 max-w-3xl px-6 text-left"
+        className="on-wall relative z-30 grid gap-[5vw] bg-background px-[clamp(16px,5vw,80px)] py-[clamp(64px,9vw,140px)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]"
       >
-        <h2
-          id="faq-heading"
-          className="text-2xl font-bold mb-4 text-center"
-        >
-          Frequently Asked Questions
-        </h2>
-        <div className="space-y-6 text-white/80">
-          <div>
-            <h3 className="text-lg font-semibold text-white">
-              What is Eternal Mint?
-            </h3>
-            <p className="mt-1">
-              Eternal Mint is a decentralized NFT minting dapp. It mints ERC-1155
-              tokens on Autonomys Chronos Auto EVM and pins both the image and
-              metadata to the Autonomys distributed-storage network, so they
-              remain permanently retrievable.
-            </p>
-          </div>
-          <div>
-            <h3 className="text-lg font-semibold text-white">
-              How is my NFT stored permanently?
-            </h3>
-            <p className="mt-1">
-              Each upload is content-addressed on Autonomys Auto-Drive, the
-              network&rsquo;s distributed storage layer. The resulting CIDs are
-              written into the on-chain NFT metadata, so anyone can resolve the
-              asset directly from the token — no off-chain database required.
-            </p>
-          </div>
-          <div>
-            <h3 className="text-lg font-semibold text-white">
-              Which network does Eternal Mint run on?
-            </h3>
-            <p className="mt-1">
-              Smart contracts live on Autonomys Chronos Auto EVM. The Autonomys
-              network uses a proof-of-storage consensus that incentivizes
-              long-term data retention, making it ideal for permanent NFTs.
-            </p>
-          </div>
-          <div>
-            <h3 className="text-lg font-semibold text-white">
-              Do I need to run my own node to view NFTs?
-            </h3>
-            <p className="mt-1">
-              No. Anyone can browse, transfer, and view Eternal Mint NFTs through
-              the public Autonomys gateway and the hosted subgraph — the same
-              data that on-chain clients resolve.
-            </p>
-          </div>
+        <div className="grid grid-cols-1 content-start justify-items-start gap-6">
+          <h2
+            id="faq-heading"
+            className="text-[clamp(34px,4vw,60px)] leading-[0.95] tracking-[-0.045em]"
+          >
+            Before you hang something
+          </h2>
+          <p>
+            No central server, no takedowns, no broken links. Your work stays
+            online for as long as the network runs.
+          </p>
+          <Link href={Routes.HOW_IT_WORKS} className="btn">
+            See how it works
+          </Link>
         </div>
+        <Faq />
       </section>
     </PageShell>
   );

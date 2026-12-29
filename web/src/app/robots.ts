@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: [
       {
         userAgent: "*",
-        allow: ["/", "/create", "/browse", "/nft/"],
+        allow: ["/", "/api/art/", "/create", "/browse", "/how-it-works", "/nft/"],
         disallow: ["/api/", "/my-nfts"],
       },
     ],

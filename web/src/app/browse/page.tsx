@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { LatestNFTList } from "@/components/LatestNFTList";
+import Link from "next/link";
+import { Gallery } from "@/components/Gallery";
+import { Notice } from "@/components/Notice";
 import { PageShell } from "@/components/PageShell";
+import { Unavailable } from "@/components/Unavailable";
 import { SITE_URL } from "@/config/app";
-import { fetchAndMapNfts } from "@/lib/subgraph";
+import { Routes } from "@/constants/routes";
+import { listTokens } from "@/lib/tokens";
+import { NFT } from "@/types";
 
 export const metadata: Metadata = {
   title: "Browse NFTs",
@@ -31,16 +36,31 @@ export const metadata: Metadata = {
 export const revalidate = 300;
 
 export default async function BrowsePage() {
-  let nfts: Awaited<ReturnType<typeof fetchAndMapNfts>> = [];
+  let nfts: NFT[] | null = null;
   try {
-    nfts = await fetchAndMapNfts({ limit: 24 });
+    nfts = await listTokens();
   } catch (error) {
-    console.error("Failed to load NFTs for browse", error);
+    console.error("Failed to load the gallery", error);
   }
 
   return (
-    <PageShell title="Browse NFTs">
-      <LatestNFTList nfts={nfts} />
+    <PageShell title="Gallery">
+      {!nfts ? (
+        <Unavailable title="The gallery did not load" />
+      ) : nfts.length ? (
+        <Gallery nfts={nfts} />
+      ) : (
+        <Notice
+          title="The walls are bare"
+          actions={
+            <Link href={Routes.CREATE} className="btn btn-mint">
+              Add the first work
+            </Link>
+          }
+        >
+          Nothing has been minted yet. The first work goes up here.
+        </Notice>
+      )}
     </PageShell>
   );
 }
