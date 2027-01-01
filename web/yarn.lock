@@ -5344,9 +5344,9 @@ util-deprecate@~1.0.1:
   integrity sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==
 
 viem@^2.21.30:
-  version "2.58.16"
-  resolved "https://registry.yarnpkg.com/viem/-/viem-2.58.16.tgz#499072c5d5b6aee67525e9043569eddadf793dc6"
-  integrity sha512-Fitjo4F1+8wCfT7N/Qd8tx9dPCXmaWJbGdN3vbdMnRgNhNZ4bhkypj5RtfsNfsAjByzr9ZvebOs24aXU+XqdAg==
+  version "2.58.19"
+  resolved "https://registry.yarnpkg.com/viem/-/viem-2.58.19.tgz#33f40d1aaa1e67fb953b393caff271065de5e879"
+  integrity sha512-gIijPHVSsFefv4V4hddDGB4p6D/7SRnqpnKGZavBjA5Vdu0GibikDwPLl6BWEhlO2XMhjzXpgfsfEyWSIs8Q1Q==
   dependencies:
     "@noble/curves" "1.9.1"
     "@noble/hashes" "1.8.0"
@@ -5355,7 +5355,7 @@ viem@^2.21.30:
     abitype "1.2.3"
     isows "1.0.7"
     ox "0.16.9"
-    ws "8.23.1"
+    ws "8.23.4"
 
 wagmi@^3.0.0:
   version "3.7.12"
@@ -5453,6 +5453,11 @@ ws@8.23.1:
   version "8.23.1"
   resolved "https://registry.yarnpkg.com/ws/-/ws-8.23.1.tgz#7e32c1948f0a77872fa2fd0580970683986b5fdc"
   integrity sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==
+
+ws@8.23.4:
+  version "8.23.4"
+  resolved "https://registry.yarnpkg.com/ws/-/ws-8.23.4.tgz#b941c4bfdb8c3c2388b522115b31de6044acc734"
+  integrity sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==
 
 ws@^8.18.0, ws@^8.8.1:
   version "8.23.0"
