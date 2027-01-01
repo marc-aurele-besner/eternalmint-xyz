@@ -2545,11 +2545,11 @@ emoji-regex@^9.2.2:
   integrity sha512-L18DaJsXSUk2+42pv8mLs5jJT2hqFkFE4j21wOmgbUqsZ2hL72NsUU785g9RXgo3s0ZNgVl42TiHp3ZtOv/Vyg==
 
 encoding@^0.1.13:
-  version "0.1.14"
-  resolved "https://registry.yarnpkg.com/encoding/-/encoding-0.1.14.tgz#47d9de5315bdfd36258c9bde2146592acf061328"
-  integrity sha512-pqH+jIxIhwX5U4w+Tnu3jjowTo5QTACbqef2C5Cw2RhApr7COQqgnai53u8VbtqjWRcSoAcTf7uZ62dO5kC8Iw==
+  version "0.1.15"
+  resolved "https://registry.yarnpkg.com/encoding/-/encoding-0.1.15.tgz#2a9bc58e55e99a2c603eae68cb01f97925993f12"
+  integrity sha512-p6tBRe/MBVobrUKPp6re2SWxGCZyeZSsRG3maVzn+UyWVrEJs3daqLK1IHXtWDdulwmt/xKmItksuqbLDri9ig==
   dependencies:
-    iconv-lite "0.7.3"
+    iconv-lite "0.7.4"
 
 end-of-stream@^1.1.0:
   version "1.4.5"
@@ -3319,10 +3319,10 @@ hookified@^2.1.1:
   resolved "https://registry.yarnpkg.com/hookified/-/hookified-2.2.0.tgz#1d024ac1668973dd5bcc4a96ab9ccdb7639ef8d4"
   integrity sha512-p/LgFzRN5FeoD3DLS6bkUapeye6E4SI6yJs6KetENd18S+FBthqYq2amJUWpt5z0EQwwHemidjY5OqJGEKm5uA==
 
-iconv-lite@0.7.3:
-  version "0.7.3"
-  resolved "https://registry.yarnpkg.com/iconv-lite/-/iconv-lite-0.7.3.tgz#84ee12f963e7de50bc01a13e160a078b3b0f415f"
-  integrity sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==
+iconv-lite@0.7.4:
+  version "0.7.4"
+  resolved "https://registry.yarnpkg.com/iconv-lite/-/iconv-lite-0.7.4.tgz#d158bdba5360b9aabfb4c56049d33c23686b539b"
+  integrity sha512-JIWRI772uq3lLY2dGXobofJrNapseScFiTWtnDpC4PP+QnoFjP6AFx0xgTofV5NWnK8U3ZxapTj7HV6jOumurA==
   dependencies:
     safer-buffer ">= 2.1.2 < 3.0.0"
 
